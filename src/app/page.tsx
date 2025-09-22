@@ -1,15 +1,17 @@
 import Link from "next/link";
 
-import { LatestPost } from "~/app/_components/post";
+import { OrganizationManager } from "~/app/_components/organization";
 import { auth } from "~/server/auth";
 import { api, HydrateClient } from "~/trpc/server";
 
 export default async function Home() {
-  const hello = await api.post.hello({ text: "from tRPC" });
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
+  const hello = await api.organization.hello({ text: "from tRPC" });
   const session = await auth();
 
   if (session?.user) {
-    void api.post.getLatest.prefetch();
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    void api.organization.getUserOrganizations.prefetch();
   }
 
   return (
@@ -45,6 +47,7 @@ export default async function Home() {
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-2xl text-white">
+              {/* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access */}
               {hello ? hello.greeting : "Loading tRPC query..."}
             </p>
 
@@ -61,7 +64,7 @@ export default async function Home() {
             </div>
           </div>
 
-          {session?.user && <LatestPost />}
+          {session?.user && <OrganizationManager />}
         </div>
       </main>
     </HydrateClient>
